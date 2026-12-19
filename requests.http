@@ -1,0 +1,235 @@
+@baseUrl = http://localhost:3001/api
+@adminToken = @customerToken = PASTE_CUSTOMER_TOKEN_HERE
+@otherCustomerToken = PASTE_SECOND_CUSTOMER_TOKEN_HERE
+@testProductId =
+@testAdminOrderId = 0
+
+### LAB 5 — 1. Kiểm tra API đang hoạt động
+GET {{baseUrl}}/health
+
+### LAB 5/7 — 2. Danh sách xe lấy từ MySQL, tìm kiếm và phân trang
+GET {{baseUrl}}/products?search=Toyota&page=1&pageSize=10
+
+### LAB 5/7 — 3. Lọc theo danh mục, thương hiệu, giá và tồn kho
+GET {{baseUrl}}/products?category=Sedan&brand=Toyota&inStock=true&minPrice=500000000&page=1&pageSize=10
+
+### LAB 5 — 4. Danh mục
+GET {{baseUrl}}/categories
+
+### LAB 5 — 5. Chi tiết xe (chỉ đọc)
+GET {{baseUrl}}/products/1
+
+### LAB 8 — Đăng nhập Admin; sao chép token trong response vào @adminToken
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "eamil",
+  "password": ""
+}
+
+### LAB 6 — Dữ liệu không hợp lệ (mong đợi 400; không ghi vào CSDL)
+POST {{baseUrl}}/products
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "brand": "BTB LAB TEST",
+  "name": "",
+  "category": "Sedan",
+  "image": "https://placehold.co/800x500?text=Invalid",
+  "label": "Kiểm tra Zod",
+  "description": "Tên rỗng phải bị từ chối.",
+  "price": 100000000,
+  "priceType": "NEW",
+  "stock": 1
+}
+
+### LAB 8 — Đăng ký tài khoản khách thử nghiệm (chỉ chạy một lần; dùng email riêng chưa tồn tại)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Khach Hang Lab Test",
+  "email": "btb-lab-test@example.com",
+  "password": "LabTest123"
+}
+
+### LAB 8 — Đăng nhập khách thử nghiệm; sao chép token vào @customerToken
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "btb-lab-test@example.com",
+  "password": "LabTest123"
+}
+
+### LAB 8 — Tạo tài khoản khách thứ hai để kiểm tra quyền xem đơn (chỉ chạy một lần)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Khach Hang Lab Khac",
+  "email": "btb-lab-other@example.com",
+  "password": "LabOther123"
+}
+
+### LAB 8 — Đăng nhập khách thứ hai; sao chép token vào @otherCustomerToken
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "btb-lab-other@example.com",
+  "password": "LabOther123"
+}
+
+### LAB 5 — 6. TẠO MẪU XE THỬ NGHIỆM RIÊNG (POST 201)
+### Không sửa xe thật. Sau khi chạy, sao chép id trong response vào @testProductId ở đầu file.
+POST {{baseUrl}}/products
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "brand": "BTB LAB TEST",
+  "name": "API TEST ONLY - DELETE AFTER TEST",
+  "category": "Sedan",
+  "image": "https://placehold.co/800x500?text=BTB+LAB+TEST",
+  "label": "Dữ liệu kiểm thử Lab 5-6",
+  "description": "Mẫu xe thử nghiệm, xóa mềm sau khi hoàn tất kiểm tra API.",
+  "sourceUrl": "",
+  "price": 100000000,
+  "priceType": "NEW",
+  "stock": 2
+}
+
+### LAB 5 — 7. Xem mẫu xe thử nghiệm vừa tạo (đổi @testProductId theo response POST)
+GET {{baseUrl}}/products/{{testProductId}}
+
+### LAB 5 — 8. Cập nhật đúng mẫu xe thử nghiệm (PUT 200, không động vào dữ liệu xe thật)
+PUT {{baseUrl}}/products/{{testProductId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "brand": "BTB LAB TEST",
+  "name": "API TEST ONLY - DELETE AFTER TEST",
+  "category": "Sedan",
+  "image": "https://placehold.co/800x500?text=BTB+LAB+TEST",
+  "label": "Đã cập nhật bằng REST Client",
+  "description": "Mẫu xe thử nghiệm, xóa mềm sau khi hoàn tất kiểm tra API.",
+  "sourceUrl": "",
+  "price": 110000000,
+  "priceType": "NEW",
+  "stock": 2
+}
+
+### LAB 6 — 9. Tạo đơn bằng tài khoản khách thử nghiệm (POST 201)
+### Sao chép orderId trong response vào @testOrderId ở đầu file.
+POST {{baseUrl}}/orders
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "items": [
+    { "productId": {{testProductId}}, "quantity": 1 }
+  ]
+}
+
+### LAB 6/8 — 10. Xem đơn của khách đang đăng nhập
+GET {{baseUrl}}/orders/me
+Authorization: Bearer {{customerToken}}
+
+### LAB 8 — 11. Xem chi tiết đơn của chính mình (GET 200)
+GET {{baseUrl}}/orders/{{testOrderId}}
+Authorization: Bearer {{customerToken}}
+
+### LAB 8 — 12. Khách thứ hai không được xem đơn của khách thứ nhất (mong đợi 404)
+GET {{baseUrl}}/orders/{{testOrderId}}
+Authorization: Bearer {{otherCustomerToken}}
+
+### LAB 6 — 13. Đặt vượt tồn kho (mong đợi 409; transaction rollback, tồn kho không đổi)
+POST {{baseUrl}}/orders
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "items": [
+    { "productId": {{testProductId}}, "quantity": 999 }
+  ]
+}
+
+### LAB 8 — 14. Tạo một đơn thử thứ hai để Admin đổi trạng thái
+### Sau khi chạy, sao chép orderId vào @testAdminOrderId.
+POST {{baseUrl}}/orders
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "items": [
+    { "productId": {{testProductId}}, "quantity": 1 }
+  ]
+}
+
+### LAB 8 — 15. Admin đổi trạng thái đơn thử thứ hai (PENDING -> CONFIRMED)
+PATCH {{baseUrl}}/orders/{{testAdminOrderId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "status": "CONFIRMED" }
+
+### LAB 6/8 — 16. Admin hủy đơn thử thứ hai để hoàn kho demo
+PATCH {{baseUrl}}/orders/{{testAdminOrderId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "status": "CANCELLED" }
+
+### LAB 6/8 — 17. Khách tự hủy đơn PENDING đầu tiên (hoàn lại tồn kho)
+POST {{baseUrl}}/orders/{{testOrderId}}/cancel
+Authorization: Bearer {{customerToken}}
+
+### LAB 5 — 18. XÓA MỀM CHỈ MẪU XE THỬ NGHIỆM (mong đợi 204)
+### Chỉ chạy sau khi đã tạo đúng mẫu xe thử nghiệm ở bước 6 và đã sao chép id vào @testProductId.
+DELETE {{baseUrl}}/products/{{testProductId}}
+Authorization: Bearer {{adminToken}}
+
+### LAB 8 — 19. Không có token (mong đợi 401)
+GET {{baseUrl}}/auth/me
+
+### LAB 8 — 20. Khách thường gọi API Admin (mong đợi 403)
+POST {{baseUrl}}/products
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "brand": "BTB LAB TEST",
+  "name": "FORBIDDEN USER TEST",
+  "category": "Sedan",
+  "image": "https://placehold.co/800x500?text=Forbidden",
+  "label": "Kiểm tra phân quyền",
+  "description": "Yêu cầu này phải bị từ chối với tài khoản USER.",
+  "price": 90000000,
+  "priceType": "NEW",
+  "stock": 1
+}
+
+### LAB 8 — 21. Admin xem toàn bộ đơn hàng
+GET {{baseUrl}}/orders
+Authorization: Bearer {{adminToken}}
+
+### LAB 8 — Kiểm tra giới hạn đăng nhập 429 (tùy chọn)
+### Chỉ thử ở cuối buổi: gửi sai thông tin đăng nhập quá 10 lần trong 15 phút.
+### Hệ thống sẽ chặn IP thử nghiệm đến hết cửa sổ 15 phút; không cần làm khi không trình bày phần này.
+### LAB 6 - KIEM TRA DU LIEU KHONG HOP LE
+POST {{baseUrl}}/products
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "TEST VALIDATION - KHONG TAO",
+  "price": -1,
+  "stock": 1,
+  "categoryId": 1,
+  "image": "",
+  "description": "Du lieu kiem thu Lab 6"
+}

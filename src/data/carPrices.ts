@@ -1,0 +1,533 @@
+/**
+ * Giá tham khảo cho 39 mẫu xe BTB SHOWROOM.
+ * - newPriceMin/newPriceMax: giá niêm yết xe mới theo các phiên bản được công bố.
+ * - usedAverage: giá trung bình tin đăng xe cũ trên Chợ Tốt Xe (không phải giá giao dịch).
+ * - Tất cả giá tính bằng VND.
+ *
+ * Ngày rà soát dữ liệu: 26/11/2026.
+ * Giá thay đổi theo phiên bản, năm sản xuất, màu sắc, khuyến mãi, ODO và tình trạng xe.
+ */
+
+export type CarPriceInfo = {
+  newPriceMin?: number;
+  newPriceMax?: number;
+  newSourceUrl: string;
+  newSourceLabel: string;
+  newNote?: string;
+  usedAverage?: number;
+  usedRangeMin?: number;
+  usedRangeMax?: number;
+  usedListings?: number;
+  usedSourceUrl: string;
+  usedSourceLabel: string;
+  usedAsOf?: string;
+  usedNote?: string;
+};
+
+const sources = {
+  mercedesNew:
+    "https://www.mercedes-benz.com.vn/content/dam/vietnam/passengercars/price-brochure/Mercedes-Benz%20Pricelist%20October%202026.pdf",
+  bmwNew: "https://www.bmwsaigon.vn/xe",
+  audiA5New: "https://www.audi.vn/vi/models/a5/a5/",
+  audiQNew:
+    "https://www.audi.vn/vi/company/news-and-events/2026/the-all-new-audi-q3-and-audi-q5-launch-in-vietnam/",
+  lexusNew: "https://www.lexus.com.vn/vn/price-and-model-tools/price-list.html",
+  toyotaNew:
+    "https://www.toyota.com.vn/tin-tuc/thong-tin-bo-tro/gia-xe-toyota-moi-45677",
+  hondaNew: "https://www.honda.com.vn/o-to/bang-gia-xe",
+  mazdaNew:
+    "https://www.thegioididong.com/hoi-dap/bang-gia-xe-mazda-1603753",
+  kiaNew: "https://kiavietnam.com.vn/gia-xe",
+  hyundaiNew:
+    "https://hyundaingocphat.com.vn/tin-tuc-su-kien/bang-gia-xe-hyundai-thang-11-2026/",
+  fordNew: "https://www.ford.com.vn/shopping/price-list/",
+  mitsubishiNew:
+    "https://mitsubishi-motors.com.vn/tin-tuc/chuong-trinh-khuyen-mai-mua-xe-thang-112026-n154227.html",
+
+  mercedesUsed: "https://xe.chotot.com/mua-ban-oto-mercedes-benz-sdcb16",
+  bmwUsed: "https://xe.chotot.com/mua-ban-oto-bmw-sdcb9",
+  audiUsed: "https://xe.chotot.com/mua-ban-oto-audi-sdcb8",
+  lexusUsed: "https://xe.chotot.com/mua-ban-oto-lexus-sdcb15",
+  toyotaUsed: "https://xe.chotot.com/mua-ban-oto-toyota-sdcb2",
+  hondaUsed: "https://xe.chotot.com/mua-ban-oto-honda-sdcb6",
+  mazdaUsed: "https://xe.chotot.com/mua-ban-oto-mazda-sdcb7",
+  kiaUsed: "https://xe.chotot.com/mua-ban-oto",
+  kiaSuvUsed: "https://xe.chotot.com/mua-ban-oto-suv-crossover-sdcy3",
+  hyundaiUsed: "https://xe.chotot.com/mua-ban-oto-hyundai-sdcb5",
+  fordUsed: "https://xe.chotot.com/mua-ban-oto-ford-sdcb3",
+  mitsubishiXpanderUsed:
+    "https://xe.chotot.com/mua-ban-oto-mitsubishi-xpander-sdcb18cm992",
+} as const;
+
+const newSourceLabels = {
+  mercedes: "Mercedes-Benz Việt Nam · bảng giá 10/2026",
+  bmw: "BMW Sài Gòn · bảng giá đại lý 10/2026",
+  audi: "Audi Việt Nam · bảng giá hãng",
+  lexus: "Lexus Việt Nam · bảng giá hãng",
+  toyota: "Toyota Việt Nam · bảng giá hãng",
+  honda: "Honda Việt Nam · bảng giá hãng",
+  mazda: "Bảng giá Mazda · tổng hợp thị trường 11/2026",
+  kia: "Kia Việt Nam · bảng giá hãng",
+  hyundai: "Hyundai Ngọc Phát · bảng giá 11/2026",
+  ford: "Ford Việt Nam · bảng giá hãng",
+  mitsubishi: "Mitsubishi Motors Việt Nam · giá bán lẻ 11/2026",
+} as const;
+
+const usedSourceLabels = {
+  chotot: "Chợ Tốt Xe · thống kê tin rao xe cũ",
+} as const;
+
+export const carPrices: Record<number, CarPriceInfo> = {
+  // Mercedes-Benz
+  1: {
+    newPriceMin: 1_599_000_000,
+    newPriceMax: 2_099_000_000,
+    newSourceUrl: sources.mercedesNew,
+    newSourceLabel: newSourceLabels.mercedes,
+    usedAverage: 699_000_000,
+    usedListings: 449,
+    usedSourceUrl: sources.mercedesUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+    usedNote: "Trung bình C-Class cũ, gộp nhiều đời và phiên bản.",
+  },
+  2: {
+    newPriceMin: 2_189_000_000,
+    newPriceMax: 3_259_000_000,
+    newSourceUrl: sources.mercedesNew,
+    newSourceLabel: newSourceLabels.mercedes,
+    usedAverage: 869_000_000,
+    usedListings: 248,
+    usedSourceUrl: sources.mercedesUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+    usedNote: "Trung bình E-Class cũ, gộp nhiều đời và phiên bản.",
+  },
+  3: {
+    newPriceMin: 1_999_000_000,
+    newPriceMax: 2_999_000_000,
+    newSourceUrl: sources.mercedesNew,
+    newSourceLabel: newSourceLabels.mercedes,
+    usedAverage: 1_230_000_000,
+    usedListings: 232,
+    usedSourceUrl: sources.mercedesUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+    usedNote: "Trung bình GLC cũ, gộp nhiều đời và phiên bản.",
+  },
+  4: {
+    newPriceMin: 4_669_000_000,
+    newSourceUrl: sources.mercedesNew,
+    newSourceLabel: newSourceLabels.mercedes,
+    usedSourceUrl: sources.mercedesUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedNote: "Chưa có số trung bình GLE riêng trong bảng thống kê đã đối chiếu.",
+  },
+
+  // BMW
+  5: {
+    newPriceMin: 1_649_000_000,
+    newPriceMax: 2_099_000_000,
+    newSourceUrl: sources.bmwNew,
+    newSourceLabel: newSourceLabels.bmw,
+    usedAverage: 499_000_000,
+    usedListings: 157,
+    usedSourceUrl: sources.bmwUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+    usedNote: "Trung bình BMW 3 Series cũ, gộp nhiều đời và phiên bản.",
+  },
+  6: {
+    newPriceMin: 1_979_000_000,
+    newPriceMax: 3_189_000_000,
+    newSourceUrl: sources.bmwNew,
+    newSourceLabel: newSourceLabels.bmw,
+    usedAverage: 650_000_000,
+    usedListings: 62,
+    usedSourceUrl: sources.bmwUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+    usedNote: "Bảng giá gồm các phiên bản 5 Series LCI và thế hệ mới; cần chọn đúng đời xe.",
+  },
+  7: {
+    newPriceMin: 2_299_000_000,
+    newSourceUrl: sources.bmwNew,
+    newSourceLabel: newSourceLabels.bmw,
+    usedAverage: 1_290_000_000,
+    usedListings: 51,
+    usedSourceUrl: sources.bmwUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+    usedNote: "Trung bình BMW X3 cũ, gộp nhiều đời và phiên bản.",
+  },
+  8: {
+    newPriceMin: 4_599_000_000,
+    newSourceUrl: sources.bmwNew,
+    newSourceLabel: newSourceLabels.bmw,
+    usedSourceUrl: sources.bmwUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedNote: "Không hiển thị trung bình vì dữ liệu X5 gộp nhiều đời có độ phân tán lớn.",
+  },
+
+  // Audi
+  9: {
+    newPriceMin: 2_249_000_000,
+    newSourceUrl: sources.audiA5New,
+    newSourceLabel: newSourceLabels.audi,
+    usedRangeMin: 566_400_000,
+    usedRangeMax: 613_600_000,
+    usedListings: 6,
+    usedSourceUrl: sources.audiUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+    usedNote: "Khoảng giá tham khảo từ 6 tin xe A5 cũ đã đối chiếu.",
+  },
+  10: {
+    newPriceMin: 2_099_000_000,
+    newPriceMax: 2_199_000_000,
+    newSourceUrl: sources.audiQNew,
+    newSourceLabel: newSourceLabels.audi,
+    usedAverage: 582_500_000,
+    usedListings: 15,
+    usedSourceUrl: sources.audiUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+    usedNote: "Trung bình Q3 cũ, chỉ 15 tin trong thống kê.",
+  },
+  11: {
+    newPriceMin: 2_849_000_000,
+    newPriceMax: 2_949_000_000,
+    newSourceUrl: sources.audiQNew,
+    newSourceLabel: newSourceLabels.audi,
+    usedAverage: 650_000_000,
+    usedListings: 30,
+    usedSourceUrl: sources.audiUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+    usedNote: "Trung bình Q5 cũ, gộp nhiều đời và phiên bản.",
+  },
+
+  // Lexus
+  12: {
+    newPriceMin: 3_140_000_000,
+    newSourceUrl: sources.lexusNew,
+    newSourceLabel: newSourceLabels.lexus,
+    usedAverage: 1_650_000_000,
+    usedListings: 44,
+    usedSourceUrl: sources.lexusUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "25/11/2026",
+    usedNote: "Trung bình ES cũ; không chỉ riêng phiên bản ES 300h.",
+  },
+  13: {
+    newPriceMin: 3_270_000_000,
+    newSourceUrl: sources.lexusNew,
+    newSourceLabel: newSourceLabels.lexus,
+    usedAverage: 1_550_000_000,
+    usedListings: 21,
+    usedSourceUrl: sources.lexusUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "25/11/2026",
+    usedNote: "Trung bình NX cũ; không chỉ riêng phiên bản NX 350h.",
+  },
+  14: {
+    newPriceMin: 3_350_000_000,
+    newPriceMax: 4_140_000_000,
+    newSourceUrl: sources.lexusNew,
+    newSourceLabel: newSourceLabels.lexus,
+    usedAverage: 2_080_000_000,
+    usedListings: 130,
+    usedSourceUrl: sources.lexusUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "25/11/2026",
+    usedNote: "Trung bình RX cũ; không chỉ riêng phiên bản RX 350h.",
+  },
+
+  // Toyota
+  15: {
+    newPriceMin: 458_000_000,
+    newPriceMax: 545_000_000,
+    newSourceUrl: sources.toyotaNew,
+    newSourceLabel: newSourceLabels.toyota,
+    usedAverage: 350_000_000,
+    usedListings: 859,
+    usedSourceUrl: sources.toyotaUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+  },
+  16: {
+    newPriceMin: 1_320_000_000,
+    newPriceMax: 1_472_000_000,
+    newSourceUrl: sources.toyotaNew,
+    newSourceLabel: newSourceLabels.toyota,
+    newNote: "Giá hai phiên bản Camry HEV Premium/Luxury đang được Toyota công bố.",
+    usedAverage: 465_000_000,
+    usedListings: 640,
+    usedSourceUrl: sources.toyotaUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+    usedNote: "Trung bình Camry cũ, gộp nhiều đời và phiên bản.",
+  },
+  17: {
+    newPriceMin: 650_000_000,
+    newPriceMax: 740_000_000,
+    newSourceUrl: sources.toyotaNew,
+    newSourceLabel: newSourceLabels.toyota,
+    usedAverage: 620_000_000,
+    usedListings: 116,
+    usedSourceUrl: sources.toyotaUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+  },
+  18: {
+    newPriceMin: 820_000_000,
+    newPriceMax: 873_000_000,
+    newSourceUrl: sources.toyotaNew,
+    newSourceLabel: newSourceLabels.toyota,
+    usedAverage: 720_000_000,
+    usedListings: 299,
+    usedSourceUrl: sources.toyotaUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+  },
+  19: {
+    newPriceMin: 730_000_000,
+    newPriceMax: 968_000_000,
+    newSourceUrl: sources.toyotaNew,
+    newSourceLabel: newSourceLabels.toyota,
+    usedAverage: 790_000_000,
+    usedListings: 166,
+    usedSourceUrl: sources.toyotaUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+    usedNote: "Chỉ thống kê Innova Cross, không gộp Innova thế hệ cũ.",
+  },
+  20: {
+    newPriceMin: 1_155_000_000,
+    newPriceMax: 1_395_000_000,
+    newSourceUrl: sources.toyotaNew,
+    newSourceLabel: newSourceLabels.toyota,
+    usedAverage: 685_000_000,
+    usedListings: 913,
+    usedSourceUrl: sources.toyotaUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+  },
+
+  // Honda
+  21: {
+    newPriceMin: 499_000_000,
+    newPriceMax: 577_000_000,
+    newSourceUrl: sources.hondaNew,
+    newSourceLabel: newSourceLabels.honda,
+    usedAverage: 400_000_000,
+    usedListings: 338,
+    usedSourceUrl: sources.hondaUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+  },
+  22: {
+    newPriceMin: 789_000_000,
+    newPriceMax: 1_007_000_000,
+    newSourceUrl: sources.hondaNew,
+    newSourceLabel: newSourceLabels.honda,
+    usedAverage: 489_000_000,
+    usedListings: 297,
+    usedSourceUrl: sources.hondaUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+  },
+  23: {
+    newPriceMin: 669_000_000,
+    newPriceMax: 843_000_000,
+    newSourceUrl: sources.hondaNew,
+    newSourceLabel: newSourceLabels.honda,
+    usedAverage: 600_000_000,
+    usedListings: 112,
+    usedSourceUrl: sources.hondaUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+  },
+  24: {
+    newPriceMin: 1_039_000_000,
+    newPriceMax: 1_258_000_000,
+    newSourceUrl: sources.hondaNew,
+    newSourceLabel: newSourceLabels.honda,
+    usedAverage: 720_000_000,
+    usedListings: 304,
+    usedSourceUrl: sources.hondaUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+  },
+
+  // Mazda
+  25: {
+    newPriceMin: 569_000_000,
+    newPriceMax: 719_000_000,
+    newSourceUrl: sources.mazdaNew,
+    newSourceLabel: newSourceLabels.mazda,
+    usedAverage: 472_000_000,
+    usedListings: 517,
+    usedSourceUrl: sources.mazdaUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "25/11/2026",
+  },
+  26: {
+    newPriceMin: 699_000_000,
+    newPriceMax: 869_000_000,
+    newSourceUrl: sources.mazdaNew,
+    newSourceLabel: newSourceLabels.mazda,
+    usedAverage: 635_000_000,
+    usedListings: 514,
+    usedSourceUrl: sources.mazdaUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "25/11/2026",
+  },
+  27: {
+    newPriceMin: 899_000_000,
+    newPriceMax: 1_149_000_000,
+    newSourceUrl: sources.mazdaNew,
+    newSourceLabel: newSourceLabels.mazda,
+    usedAverage: 799_000_000,
+    usedListings: 186,
+    usedSourceUrl: sources.mazdaUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "25/11/2026",
+  },
+
+  // Kia
+  28: {
+    newPriceMin: 450_000_000,
+    newSourceUrl: sources.kiaNew,
+    newSourceLabel: newSourceLabels.kia,
+    usedAverage: 558_000_000,
+    usedSourceUrl: sources.kiaSuvUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+    usedNote: "Ước tính nhóm SUV/Crossover trên sàn, không phải thống kê riêng toàn bộ Sonet.",
+  },
+  29: {
+    newPriceMin: 549_000_000,
+    newSourceUrl: sources.kiaNew,
+    newSourceLabel: newSourceLabels.kia,
+    usedSourceUrl: sources.kiaUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedNote: "Chưa có số trung bình Seltos riêng đủ tin cậy trong thống kê đã đối chiếu.",
+  },
+  30: {
+    newPriceMin: 769_000_000,
+    newPriceMax: 1_099_000_000,
+    newSourceUrl: sources.kiaNew,
+    newSourceLabel: newSourceLabels.kia,
+    newNote: "Bao gồm bản Sportage xăng và Sportage Hybrid.",
+    usedSourceUrl: sources.kiaUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedNote: "Chưa có số trung bình Sportage riêng đủ tin cậy trong thống kê đã đối chiếu.",
+  },
+  31: {
+    newPriceMin: 1_299_000_000,
+    newPriceMax: 1_399_000_000,
+    newSourceUrl: sources.kiaNew,
+    newSourceLabel: newSourceLabels.kia,
+    newNote: "Bao gồm Carnival máy dầu và Carnival Hybrid theo giá Kia đang công bố.",
+    usedSourceUrl: sources.kiaUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedNote: "Chưa có số trung bình Carnival riêng đủ tin cậy trong thống kê đã đối chiếu.",
+  },
+
+  // Hyundai
+  32: {
+    newPriceMin: 439_000_000,
+    newPriceMax: 569_000_000,
+    newSourceUrl: sources.hyundaiNew,
+    newSourceLabel: newSourceLabels.hyundai,
+    usedAverage: 370_000_000,
+    usedListings: 526,
+    usedSourceUrl: sources.hyundaiUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+  },
+  33: {
+    newPriceMin: 599_000_000,
+    newPriceMax: 715_000_000,
+    newSourceUrl: sources.hyundaiNew,
+    newSourceLabel: newSourceLabels.hyundai,
+    usedAverage: 575_000_000,
+    usedListings: 86,
+    usedSourceUrl: sources.hyundaiUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+  },
+  34: {
+    newPriceMin: 769_000_000,
+    newPriceMax: 1_089_000_000,
+    newSourceUrl: sources.hyundaiNew,
+    newSourceLabel: newSourceLabels.hyundai,
+    newNote: "Khoảng giá gồm Tucson xăng/dầu và Tucson Hybrid; phiên bản khác nhau.",
+    usedAverage: 650_000_000,
+    usedListings: 265,
+    usedSourceUrl: sources.hyundaiUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+  },
+  35: {
+    newPriceMin: 1_069_000_000,
+    newPriceMax: 1_369_000_000,
+    newSourceUrl: sources.hyundaiNew,
+    newSourceLabel: newSourceLabels.hyundai,
+    usedAverage: 759_000_000,
+    usedListings: 390,
+    usedSourceUrl: sources.hyundaiUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+  },
+
+  // Ford
+  36: {
+    newPriceMin: 739_000_000,
+    newPriceMax: 916_000_000,
+    newSourceUrl: sources.fordNew,
+    newSourceLabel: newSourceLabels.ford,
+    usedAverage: 770_000_000,
+    usedListings: 213,
+    usedSourceUrl: sources.fordUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+  },
+  37: {
+    newPriceMin: 1_129_000_000,
+    newPriceMax: 1_629_000_000,
+    newSourceUrl: sources.fordNew,
+    newSourceLabel: newSourceLabels.ford,
+    usedAverage: 790_000_000,
+    usedListings: 741,
+    usedSourceUrl: sources.fordUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+  },
+  38: {
+    newPriceMin: 973_000_000,
+    newPriceMax: 1_093_000_000,
+    newSourceUrl: sources.fordNew,
+    newSourceLabel: newSourceLabels.ford,
+    usedAverage: 550_000_000,
+    usedListings: 1_107,
+    usedSourceUrl: sources.fordUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+    usedNote: "Số trung bình Ford Ranger tất cả phiên bản, không phải riêng Wildtrak.",
+  },
+
+  // Mitsubishi
+  39: {
+    newPriceMin: 568_000_000,
+    newPriceMax: 598_000_000,
+    newSourceUrl: sources.mitsubishiNew,
+    newSourceLabel: newSourceLabels.mitsubishi,
+    usedAverage: 485_000_000,
+    usedListings: 751,
+    usedSourceUrl: sources.mitsubishiXpanderUsed,
+    usedSourceLabel: usedSourceLabels.chotot,
+    usedAsOf: "26/11/2026",
+  },
+};
